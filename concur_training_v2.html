@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP Concur – Interactive Training Tool</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Segoe UI", "Arial", sans-serif;
+  font-size: 13px;
+  background: #f0f0f0;
+  color: #333;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════
+   TRAINING PANEL (RIGHT SIDE)
+═══════════════════════════════════════ */
+#training-panel {
+  width: 300px;
+  background: #fff;
+  border-left: 3px solid #1565c0;
+  box-shadow: -3px 0 16px rgba(0,0,0,0.15);
+  position: fixed;
+  right: 0; top: 0; bottom: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  font-size: 12.5px;
+}
+.tp-header {
+  background: #1565c0;
+  color: #fff;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.tp-badge {
+  background: #ffc107;
+  color: #333;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 8px;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+}
+#tp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+}
+#tp-default {
+  color: #999;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  padding-top: 30px;
+}
+#tp-default .arrow-hint { font-size: 28px; margin-bottom: 8px; opacity: .4; }
+#tp-content { display: none; }
+#tp-field-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1565c0;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e3ecf8;
+}
+.tp-block { margin-bottom: 12px; }
+.tp-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: #1565c0;
+  margin-bottom: 3px;
+}
+.tp-text {
+  font-size: 12px;
+  color: #444;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════
+   MAIN WRAPPER (shrinks for panel)
+═══════════════════════════════════════ */
+#app-wrap {
+  margin-right: 300px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #fff;
+}
+
+/* Clickable hover/active styles */
+.ck {
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.12s, outline 0.12s;
+  outline: 2px solid transparent;
+  outline-offset: 1px;
+}
+.ck:hover { background: rgba(21,101,192,0.09) !important; outline: 2px solid rgba(21,101,192,0.22); }
+.ck.active { background: rgba(21,101,192,0.15) !important; outline: 2px solid #1565c0; }
+
+/* ═══════════════════════════════════════
+   SIMULATED BROWSER CHROME
+═══════════════════════════════════════ */
+#browser-chrome {
+  background: #3c3c3c;
+  padding: 0;
+}
+.browser-tabs {
+  background: #2b2b2b;
+  display: flex;
+  align-items: flex-end;
+  padding: 6px 8px 0;
+  gap: 2px;
+}
+.b-tab {
+  background: #f0f0f0;
+  border-radius: 6px 6px 0 0;
+  padding: 5px 14px 5px 10px;
+  font-size: 11px;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.b-tab .tab-favicon { font-size: 11px; }
+.b-tab .tab-close { color: #888; font-size: 10px; margin-left: 4px; }
+.b-tab.inactive { background: #404040; color: #bbb; }
+.b-tab.inactive .tab-close { color: #666; }
+
+.browser-bar {
+  background: #3c3c3c;
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+  gap: 8px;
+}
+.nav-btns { display: flex; gap: 4px; }
+.nav-btn {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: #555;
+  color: #ccc;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; cursor: pointer;
+}
+.nav-btn:hover { background: #666; }
+.url-bar {
+  flex: 1;
+  background: #fff;
+  border-radius: 14px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.url-bar .lock { color: #2e7d32; font-size: 11px; }
+.url-bar .url-text { color: #333; flex: 1; }
+.bar-icons { display: flex; gap: 6px; color: #bbb; font-size: 14px; }
+.bar-icons span { cursor: pointer; }
+
+.bookmarks-bar {
+  background: #3c3c3c;
+  border-top: 1px solid #555;
+  padding: 3px 10px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.bm {
+  color: #ccc;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bm:hover { background: #555; }
+.bm .bm-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.bm-sep { color: #666; padding: 0 2px; }
+.bm-other { margin-left: auto; color: #bbb; font-size: 11px; cursor: pointer; }
+.bm-other:hover { color: #fff; }
+
+/* ═══════════════════════════════════════
+   SAP CONCUR TOP NAV
+═══════════════════════════════════════ */
+#concur-topnav {
+  background: #fff;
+  height: 44px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.nav-hamburger { font-size: 18px; color: #555; cursor: pointer; }
+.concur-logo {
+  display: flex; align-items: center; gap: 0;
+  font-size: 18px; font-weight: 400; color: #1a73c1; cursor: pointer;
+}
+.concur-logo .sap-part { font-weight: 700; margin-right: 2px; }
+.concur-logo .concur-part { font-weight: 300; }
+.nav-spacer { flex: 1; }
+.nav-right { display: flex; align-items: center; gap: 14px; }
+.nav-icon { color: #555; font-size: 17px; cursor: pointer; }
+.nav-avatar {
+  width: 28px; height: 28px;
+  background: #1565c0;
+  color: #fff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; cursor: pointer;
+}
+
+/* ═══════════════════════════════════════
+   BODY LAYOUT: sidebar + content
+═══════════════════════════════════════ */
+#body-layout {
+  display: flex;
+  flex: 1;
+}
+
+/* ═══════════════════════════════════════
+   LEFT SIDEBAR ICONS
+═══════════════════════════════════════ */
+#left-sidebar {
+  width: 46px;
+  background: #fff;
+  border-right: 1px solid #e8e8e8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.sb-item {
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 4px;
+  color: #666;
+  font-size: 14px;
+  cursor: pointer;
+  position: relative;
+}
+.sb-item:hover { background: #f0f4fb; color: #1565c0; }
+.sb-item svg { width: 18px; height: 18px; }
+.sb-arrow {
+  position: absolute; right: -2px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 8px; color: #aaa;
+}
+
+/* ═══════════════════════════════════════
+   MAIN CONTENT AREA
+═══════════════════════════════════════ */
+#main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════
+   HERO BANNER
+═══════════════════════════════════════ */
+#hero {
+  background: linear-gradient(135deg, #1d5fad 0%, #2979d4 55%, #4a9be8 100%);
+  padding: 18px 20px 22px 20px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+/* Decorative curved lines overlay */
+#hero::before {
+  content: '';
+  position: absolute;
+  right: -60px; top: -80px;
+  width: 320px; height: 320px;
+  border: 40px solid rgba(255,255,255,0.06);
+  border-radius: 50%;
+}
+#hero::after {
+  content: '';
+  position: absolute;
+  right: 40px; top: -120px;
+  width: 260px; height: 260px;
+  border: 30px solid rgba(255,255,255,0.04);
+  border-radius: 50%;
+}
+.hero-greeting {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+.hero-greeting strong { font-weight: 600; }
+.hero-date {
+  color: rgba(255,255,255,0.85);
+  font-size: 12.5px;
+  margin-bottom: 16px;
+}
+.hero-tiles {
+  display: flex;
+  gap: 12px;
+}
+.hero-tile {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 6px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 210px;
+  backdrop-filter: blur(2px);
+}
+.hero-tile .ht-icon {
+  width: 32px; height: 32px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  color: #fff;
+}
+.hero-tile .ht-body { color: #fff; }
+.hero-tile .ht-title { font-weight: 700; font-size: 12.5px; margin-bottom: 3px; }
+.hero-tile .ht-desc { font-size: 11px; opacity: .88; line-height: 1.4; }
+
+/* ═══════════════════════════════════════
+   NOTIFICATION BAR
+═══════════════════════════════════════ */
+#notif-bar {
+  background: #eef4fd;
+  border: 1px solid #c8ddf5;
+  border-left: none; border-right: none;
+  padding: 7px 16px;
+  font-size: 12px;
+  color: #1a56a8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#notif-bar .nb-info { font-size: 13px; }
+#notif-bar .nb-link { color: #1a56a8; font-weight: 600; cursor: pointer; }
+#notif-bar .nb-help { color: #888; cursor: pointer; font-size: 12px; }
+#notif-bar .nb-close { margin-left: auto; color: #888; cursor: pointer; font-size: 16px; line-height: 1; }
+
+/* ═══════════════════════════════════════
+   TWO-COLUMN LAYOUT (left panel + right)
+═══════════════════════════════════════ */
+#two-col {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════
+   LEFT PANEL (booking/search)
+═══════════════════════════════════════ */
+#left-panel {
+  width: 246px;
+  min-width: 246px;
+  background: #fff;
+  border-right: 1px solid #e0e0e0;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+/* Columbia header */
+.cu-block {
+  padding: 12px 14px;
+  border-bottom: 1px solid #efefef;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cu-logo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.cu-crown { font-size: 18px; color: #1a3a6e; }
+.cu-name {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #1a3a6e;
+  letter-spacing: 1.8px;
+  text-align: center;
+  line-height: 1.2;
+}
+.cu-divider { width: 1px; height: 30px; background: #ddd; }
+.cu-tagline { font-size: 10px; color: #888; }
+
+/* Booking toggle */
+.booking-toggle {
+  padding: 8px 14px;
+  font-size: 12px;
+  color: #555;
+  border-bottom: 1px solid #efefef;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.booking-toggle .person-icon { font-size: 13px; color: #888; }
+.booking-toggle .bt-link { color: #1a73c1; font-weight: 500; cursor: pointer; }
+
+/* Transport tabs */
+.transport-row {
+  padding: 8px 14px;
+  border-bottom: 1px solid #efefef;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.tr-icon {
+  font-size: 18px;
+  cursor: pointer;
+  padding-bottom: 2px;
+  color: #555;
+}
+.tr-icon.active {
+  color: #1a73c1;
+  border-bottom: 2px solid #1a73c1;
+}
+
+/* Promo banner */
+.promo-wrap {
+  margin: 10px 10px;
+  border-radius: 4px;
+  overflow: hidden;
+  height: 94px;
+  background: linear-gradient(135deg, #0a0a20 0%, #1a1a3e 50%, #0d2354 100%);
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  position: relative;
+}
+.promo-wrap .promo-img-area {
+  width: 60px;
+  height: 70px;
+  background: linear-gradient(180deg, #1a2a5e 0%, #0d1a3e 100%);
+  border-radius: 3px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  margin-right: 10px;
+}
+.promo-wrap .promo-text-area { color: #fff; }
+.promo-wrap .promo-title {
+  font-size: 12px; font-weight: 700; line-height: 1.25;
+  margin-bottom: 6px;
+}
+.promo-wrap .promo-sub { font-size: 9px; opacity: .6; margin-bottom: 6px; }
+.promo-btn {
+  background: #1a56a8;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 10px;
+  display: inline-block;
+}
+
+/* Flight search section */
+.fs-label {
+  padding: 10px 14px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+.trip-tabs {
+  padding: 0 14px 8px;
+  display: flex;
+  gap: 0;
+}
+.tt-btn {
+  padding: 4px 11px;
+  font-size: 11.5px;
+  border: 1px solid #bbb;
+  background: #fff;
+  color: #555;
+  cursor: pointer;
+  outline: none;
+}
+.tt-btn:first-child { border-radius: 3px 0 0 3px; }
+.tt-btn:last-child { border-radius: 0 3px 3px 0; }
+.tt-btn.active {
+  background: #1a73c1;
+  border-color: #1a73c1;
+  color: #fff;
+}
+.tt-btn:not(.active):hover { background: #f5f5f5; }
+
+.field-group { padding: 4px 14px; }
+.field-group label {
+  display: block;
+  font-size: 11px;
+  color: #555;
+  margin-bottom: 2px;
+}
+.field-group label .req { color: #d32f2f; }
+.field-group input, .field-group select {
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: #333;
+  background: #fff;
+  font-family: inherit;
+}
+.field-group input::placeholder { color: #bbb; }
+.field-group .date-wrap {
+  position: relative;
+}
+.field-group .date-wrap input { padding-right: 24px; }
+.field-group .cal-icon {
+  position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+  color: #888; font-size: 13px; pointer-events: none;
+}
+
+/* ═══════════════════════════════════════
+   RIGHT SECTION
+═══════════════════════════════════════ */
+#right-section {
+  flex: 1;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Company Notes */
+#company-notes {
+  background: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 14px 20px;
+}
+.cn-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 10px;
+}
+.cn-body {
+  font-size: 12px;
+  color: #444;
+  line-height: 1.65;
+}
+.cn-body ul { margin-left: 18px; margin-bottom: 6px; }
+.cn-body li { margin-bottom: 3px; }
+.cn-body a { color: #1a73c1; text-decoration: none; }
+.cn-body a:hover { text-decoration: underline; }
+.cn-secondary { margin-top: 10px; text-align: center; }
+.cn-secondary .cn-sub-title { font-weight: 700; font-size: 12.5px; margin-bottom: 3px; }
+.cn-secondary .cn-sub-text { font-size: 12px; color: #555; }
+.cn-read-more {
+  display: block;
+  text-align: right;
+  color: #1a73c1;
+  font-size: 12px;
+  margin-top: 6px;
+  cursor: pointer;
+}
+
+/* Dashboard cards row */
+#cards-area {
+  display: flex;
+  gap: 0;
+  padding: 14px 14px 0;
+  flex: 1;
+  overflow: hidden;
+}
+.dash-card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  flex: 1;
+  margin-right: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dash-card:last-child { margin-right: 0; }
+
+/* Card header */
+.dc-header {
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid #efefef;
+  display: flex;
+  align-items: center;
+}
+.dc-title-wrap { flex: 1; display: flex; align-items: baseline; gap: 4px; }
+.dc-title { font-size: 12.5px; font-weight: 700; color: #333; }
+.dc-count { font-size: 12px; color: #666; }
+.dc-add { color: #1a73c1; font-size: 18px; line-height: 1; margin-right: 6px; cursor: pointer; }
+.dc-seeall { color: #1a73c1; font-size: 12px; cursor: pointer; text-decoration: none; }
+
+/* Expense / Report line items */
+.dc-item {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f3f3f3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.dc-item:last-child { border-bottom: none; }
+.dc-item-left .dc-item-name {
+  font-size: 12px; font-weight: 600; color: #222;
+  margin-bottom: 2px;
+}
+.dc-item-left .dc-item-date { font-size: 11px; color: #888; }
+.dc-item-amount { font-size: 12.5px; font-weight: 600; color: #1a73c1; white-space: nowrap; }
+
+/* Approval items */
+.appr-item {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f3f3f3;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.appr-item:last-child { border-bottom: none; }
+.appr-av {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: #fff;
+  flex-shrink: 0;
+}
+/* Icon style (document icon) */
+.appr-av.icon-style {
+  background: #e8edf5;
+  color: #5a7ab5;
+  font-size: 15px;
+  border-radius: 50%;
+}
+.appr-info { flex: 1; min-width: 0; }
+.appr-name { font-size: 12px; font-weight: 600; color: #222; }
+.appr-event { font-size: 11px; color: #666; margin-top: 1px; }
+.appr-date { font-size: 10.5px; color: #999; }
+.appr-amount { font-size: 12.5px; font-weight: 600; color: #1a73c1; white-space: nowrap; flex-shrink: 0; }
+
+/* Requests empty */
+.req-empty {
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #888;
+}
+.req-phone {
+  width: 44px; height: 62px;
+  border: 2px solid #ccc;
+  border-radius: 7px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+  position: relative;
+}
+.req-phone-line {
+  width: 18px; height: 3px;
+  background: #e05a44;
+  border-radius: 2px;
+}
+.req-empty-title { font-size: 12.5px; font-weight: 700; color: #555; margin-bottom: 3px; }
+.req-empty-sub { font-size: 11px; color: #aaa; line-height: 1.4; }
+
+/* Training banner at very top */
+#training-top-bar {
+  background: #fff3cd;
+  border-bottom: 2px solid #ffc107;
+  text-align: center;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5a4000;
+  letter-spacing: .2px;
+  flex-shrink: 0;
+}
+#training-top-bar span { font-weight: 400; }
+
+</style>
+</head>
+<body>
+
+<!-- TRAINING PANEL -->
+<div id="training-panel">
+  <div class="tp-header">
+    📚 Field Guide &nbsp;<span class="tp-badge">Training Mode</span>
+  </div>
+  <div id="tp-body">
+    <div id="tp-default">
+      <div class="arrow-hint">👆</div>
+      <strong>Click any field to learn about it.</strong><br><br>
+      Hover over any section, header, button, or data field, then click for a detailed explanation.
+    </div>
+    <div id="tp-content">
+      <div id="tp-field-name"></div>
+      <div class="tp-block">
+        <div class="tp-label">What it means</div>
+        <div class="tp-text" id="tp-meaning"></div>
+      </div>
+      <div class="tp-block">
+        <div class="tp-label">How to interpret it</div>
+        <div class="tp-text" id="tp-interpret"></div>
+      </div>
+      <div class="tp-block">
+        <div class="tp-label">Why it matters</div>
+        <div class="tp-text" id="tp-why"></div>
+      </div>
+      <div class="tp-block">
+        <div class="tp-label">How it relates to nearby fields</div>
+        <div class="tp-text" id="tp-relates"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app-wrap">
+
+  <!-- Training Banner -->
+  <div id="training-top-bar">🎓 TRAINING MODE <span>— Click any field, section, or header to learn what it means</span></div>
+
+  <!-- Simulated Browser Chrome -->
+  <div id="browser-chrome">
+    <div class="browser-tabs">
+      <div class="b-tab">
+        <span class="tab-favicon">🔵</span>
+        <span>SAP Concur</span>
+        <span class="tab-close">✕</span>
+      </div>
+      <div class="b-tab inactive">
+        <span class="tab-favicon">📄</span>
+        <span>New Tab</span>
+        <span class="tab-close">✕</span>
+      </div>
+    </div>
+    <div class="browser-bar">
+      <div class="nav-btns">
+        <div class="nav-btn">‹</div>
+        <div class="nav-btn">›</div>
+        <div class="nav-btn" style="font-size:10px;">↻</div>
+      </div>
+      <div class="url-bar ck" data-key="url-bar">
+        <span class="lock">🔒</span>
+        <span class="url-text">https://us2.concursolutions.com/home</span>
+      </div>
+      <div class="bar-icons">
+        <span>☆</span><span>⊕</span><span>⋯</span>
+        <span style="font-size:11px;background:#444;color:#ccc;padding:2px 5px;border-radius:3px;">Chat</span>
+      </div>
+    </div>
+    <div class="bookmarks-bar">
+      <div class="bm ck" data-key="bm-lionmail"><span class="bm-dot" style="background:#e8f0fe;"></span>Lionmail</div>
+      <div class="bm-sep">·</div>
+      <div class="bm ck" data-key="bm-arc"><span class="bm-dot" style="background:#fce8e6;"></span>ARC Login</div>
+      <div class="bm-sep">·</div>
+      <div class="bm ck" data-key="bm-regular"><span class="bm-dot" style="background:#e6f4ea;"></span>Regular Entry</div>
+      <div class="bm-sep">·</div>
+      <div class="bm ck" data-key="bm-fds"><span style="color:#4285f4;font-weight:700;font-size:11px;">F</span>&nbsp;FDS</div>
+      <div class="bm-sep">·</div>
+      <div class="bm ck" data-key="bm-pay"><span style="color:#d93025;font-weight:700;">✕</span>&nbsp;Pay</div>
+      <div class="bm-sep">·</div>
+      <div class="bm ck" data-key="bm-concur"><span class="bm-dot" style="background:#1a73c1;"></span>Concur</div>
+      <div class="bm-sep">·</div>
+      <div class="bm ck" data-key="bm-pac"><span class="bm-dot" style="background:#4285f4;"></span>PAC</div>
+      <div class="bm-sep">·</div>
+      <div class="bm ck" data-key="bm-finsys"><span class="bm-dot" style="background:#e8f0fe;"></span>FinSys (Financial Sy...)</div>
+      <div class="bm-sep">·</div>
+      <div class="bm ck" data-key="bm-finsyshome"><span class="bm-dot" style="background:#fce8e6;"></span>Finsys Home</div>
+      <div class="bm-sep">·</div>
+      <div class="bm ck" data-key="bm-cu"><span style="color:#d93025;">⚑</span>&nbsp;CU Marketplace</div>
+      <div class="bm-other">📂 Other favorites</div>
+    </div>
+  </div>
+
+  <!-- SAP Concur Top Nav -->
+  <div id="concur-topnav">
+    <span class="nav-hamburger ck" data-key="hamburger">☰</span>
+    <div class="concur-logo ck" data-key="concur-logo">
+      <span style="color:#1a73c1;font-size:15px;font-weight:700;margin-right:2px;">SAP</span>
+      <span style="font-size:13px;font-weight:400;color:#1a73c1;"> Concur</span>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-right">
+      <span class="nav-icon ck" data-key="nav-bell">🔔</span>
+      <span class="nav-icon ck" data-key="nav-help">❓</span>
+      <div class="nav-avatar ck" data-key="nav-avatar">MT</div>
+    </div>
+  </div>
+
+  <!-- Body Layout -->
+  <div id="body-layout">
+
+    <!-- Left Sidebar Icons -->
+    <div id="left-sidebar">
+      <div class="sb-item ck" data-key="sb-home" title="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><polyline points="9,21 9,13 15,13 15,21"/></svg>
+      </div>
+      <div class="sb-item ck" data-key="sb-requests" title="Requests">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="sb-arrow">›</span>
+      </div>
+      <div class="sb-item ck" data-key="sb-expense" title="Expense">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span class="sb-arrow">›</span>
+      </div>
+      <div class="sb-item ck" data-key="sb-travel" title="Travel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 12 19.79 19.79 0 01.1 3.37 2 2 0 012.1 1h3a2 2 0 012 1.72"/></svg>
+        <span class="sb-arrow">›</span>
+      </div>
+      <div class="sb-item ck" data-key="sb-profile" title="Profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="sb-arrow">›</span>
+      </div>
+      <div class="sb-item ck" data-key="sb-admin" title="Administration">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <span class="sb-arrow">›</span>
+      </div>
+      <div class="sb-item ck" data-key="sb-analytics" title="Analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-area">
+
+      <!-- Hero -->
+      <div id="hero">
+        <div class="hero-greeting ck" data-key="greeting">Hello, <strong>Malcolm</strong></div>
+        <div class="hero-date ck" data-key="hero-date">April 6, 2026</div>
+        <div class="hero-tiles">
+          <div class="hero-tile ck" data-key="tile-create-request">
+            <div class="ht-icon">📋</div>
+            <div class="ht-body">
+              <div class="ht-title">Create Request</div>
+              <div class="ht-desc">Start an approval request for travel or expenses.</div>
+            </div>
+          </div>
+          <div class="hero-tile ck" data-key="tile-plan-trip">
+            <div class="ht-icon">🧳</div>
+            <div class="ht-body">
+              <div class="ht-title">Plan a Trip</div>
+              <div class="ht-desc">Find and book flights, hotels, and rides for your business trip.</div>
+            </div>
+          </div>
+          <div class="hero-tile ck" data-key="tile-create-expense">
+            <div class="ht-icon">📄</div>
+            <div class="ht-body">
+              <div class="ht-title">Create Expense Report</div>
+              <div class="ht-desc">Begin an expense report to track business related expenses.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notification Bar -->
+      <div id="notif-bar" class="ck" data-key="notif-bar">
+        <span class="nb-info">ℹ️</span>
+        <span>You haven't signed up to receive e-receipts.</span>
+        <span class="nb-help">❓</span>
+        <span class="nb-link">Sign up here</span>
+        <span class="nb-close" id="nb-close-btn">✕</span>
+      </div>
+
+      <!-- Two Column -->
+      <div id="two-col">
+
+        <!-- Left Panel -->
+        <div id="left-panel">
+
+          <!-- Columbia Header -->
+          <div class="cu-block ck" data-key="cu-header">
+            <div class="cu-logo-wrap">
+              <div class="cu-crown">👑</div>
+              <div class="cu-name">COLUMBIA<br>UNIVERSITY</div>
+            </div>
+          </div>
+
+          <!-- Booking Toggle -->
+          <div class="booking-toggle">
+            <span class="person-icon">👤</span>
+            <span class="ck" data-key="bt-myself">Booking for myself</span>
+            <span style="color:#bbb;padding:0 4px;">|</span>
+            <span class="bt-link ck" data-key="bt-guest">Book for a guest</span>
+          </div>
+
+          <!-- Transport Icons -->
+          <div class="transport-row">
+            <span class="tr-icon active ck" data-key="tr-flight">✈️</span>
+            <span class="tr-icon ck" data-key="tr-car">🚗</span>
+            <span class="tr-icon ck" data-key="tr-hotel">🏨</span>
+            <span class="tr-icon ck" data-key="tr-bus">🚌</span>
+          </div>
+
+          <!-- Promo Banner -->
+          <div class="promo-wrap ck" data-key="promo-banner">
+            <div class="promo-img-area">✈️</div>
+            <div class="promo-text-area">
+              <div class="promo-title">MileagePlus® is<br>your ticket to<br>the world.</div>
+              <div class="promo-btn">Join MileagePlus</div>
+            </div>
+          </div>
+
+          <!-- Flight Search -->
+          <div class="fs-label ck" data-key="fs-label">Flight Search</div>
+          <div class="trip-tabs">
+            <button class="tt-btn active ck" data-key="tt-roundtrip">Round-trip</button>
+            <button class="tt-btn ck" data-key="tt-oneway">One-way</button>
+            <button class="tt-btn ck" data-key="tt-multicity">Multi-city</button>
+          </div>
+
+          <div class="field-group">
+            <label class="ck" data-key="lbl-from">From <span class="req">*</span></label>
+            <input type="text" placeholder="Enter location" class="ck" data-key="inp-from">
+          </div>
+          <div class="field-group" style="margin-top:4px;">
+            <label class="ck" data-key="lbl-to">To <span class="req">*</span></label>
+            <input type="text" placeholder="Enter location" class="ck" data-key="inp-to">
+          </div>
+          <div class="field-group" style="margin-top:4px;">
+            <label class="ck" data-key="lbl-dates">Dates <span class="req">*</span></label>
+            <div class="date-wrap">
+              <input type="text" value="04/06/2026 - 04/07/2026" class="ck" data-key="inp-dates">
+              <span class="cal-icon">📅</span>
+            </div>
+          </div>
+          <div class="field-group" style="margin-top:4px;margin-bottom:14px;">
+            <label class="ck" data-key="lbl-cabin">Cabin</label>
+            <select class="ck" data-key="sel-cabin">
+              <option>Any Cabin</option>
+              <option>Economy</option>
+              <option>Premium Economy</option>
+              <option>Business</option>
+              <option>First</option>
+            </select>
+          </div>
+
+        </div><!-- /left-panel -->
+
+        <!-- Right Section -->
+        <div id="right-section">
+
+          <!-- Company Notes -->
+          <div id="company-notes" class="ck" data-key="company-notes">
+            <div class="cn-title">Company Notes</div>
+            <div class="cn-body">
+              <strong>Welcome Users!</strong>
+              <ul>
+                <li>Access Concur related <a href="#">Job Aids/Training Guides/Web-based Training and Videos</a> on the Finance Training site.</li>
+                <li>Click on the appropriate tile above to <strong>Create a Request</strong>, <strong>Plan a Trip</strong>, or <strong>Create an Expense Report</strong>.</li>
+              </ul>
+            </div>
+            <div class="cn-secondary">
+              <div class="cn-sub-title">Welcome Columbia University Travelers!</div>
+              <div class="cn-sub-text">Personal Travel may not be booked using Concur or via Columbia's team of business travel counselors at World...</div>
+            </div>
+            <span class="cn-read-more ck" data-key="read-more">Read More</span>
+          </div>
+
+          <!-- Dashboard Cards -->
+          <div id="cards-area">
+
+            <!-- Available Expenses -->
+            <div class="dash-card">
+              <div class="dc-header">
+                <div class="dc-title-wrap">
+                  <span class="dc-title ck" data-key="ae-title">Available Expenses</span>
+                  <span class="dc-count ck" data-key="ae-count">(2)</span>
+                </div>
+                <span class="dc-seeall ck" data-key="ae-seeall">See All</span>
+              </div>
+              <div class="dc-item ck" data-key="ae-item1">
+                <div class="dc-item-left">
+                  <div class="dc-item-name">GRAND HYATT NEW YORK</div>
+                  <div class="dc-item-date">February 14, 2026</div>
+                </div>
+                <div class="dc-item-amount">$612.00</div>
+              </div>
+              <div class="dc-item ck" data-key="ae-item2">
+                <div class="dc-item-left">
+                  <div class="dc-item-name">AGENT FEE 4401220987654</div>
+                  <div class="dc-item-date">January 22, 2026</div>
+                </div>
+                <div class="dc-item-amount">$5.00</div>
+              </div>
+            </div>
+
+            <!-- Expense Reports -->
+            <div class="dash-card">
+              <div class="dc-header">
+                <div class="dc-title-wrap">
+                  <span class="dc-title ck" data-key="er-title">Expense Reports</span>
+                  <span class="dc-count ck" data-key="er-count">(1)</span>
+                </div>
+                <span class="dc-add ck" data-key="er-add">+</span>
+                <span class="dc-seeall ck" data-key="er-seeall">See All</span>
+              </div>
+              <div class="dc-item ck" data-key="er-item1">
+                <div class="dc-item-left">
+                  <div class="dc-item-name">Chicago Conf - Feb 2026</div>
+                  <div class="dc-item-date">March 18, 2026</div>
+                </div>
+                <div class="dc-item-amount">$87.25</div>
+              </div>
+            </div>
+
+            <!-- Approvals -->
+            <div class="dash-card">
+              <div class="dc-header">
+                <div class="dc-title-wrap">
+                  <span class="dc-title ck" data-key="appr-title">Approvals</span>
+                  <span class="dc-count ck" data-key="appr-count">(5)</span>
+                </div>
+                <span class="dc-seeall ck" data-key="appr-seeall">See All</span>
+              </div>
+              <div class="appr-item ck" data-key="appr-1">
+                <div class="appr-av icon-style">📄</div>
+                <div class="appr-info">
+                  <div class="appr-name">Jordan Whitfield</div>
+                  <div class="appr-event">ACM SIGCOMM 2026</div>
+                  <div class="appr-date">March 5, 2026</div>
+                </div>
+                <div class="appr-amount">$1,038.50</div>
+              </div>
+              <div class="appr-item ck" data-key="appr-2">
+                <div class="appr-av icon-style">📁</div>
+                <div class="appr-info">
+                  <div class="appr-name">Priya Ramachandran</div>
+                  <div class="appr-event">Lab Equipment Purchase</div>
+                  <div class="appr-date">March 12, 2026</div>
+                </div>
+                <div class="appr-amount">$2,450.00</div>
+              </div>
+              <div class="appr-item ck" data-key="appr-3">
+                <div class="appr-av icon-style">📁</div>
+                <div class="appr-info">
+                  <div class="appr-name">Tomás Guerrero</div>
+                  <div class="appr-event">CVPR Conf – Naomi Chen</div>
+                  <div class="appr-date">March 20, 2026</div>
+                </div>
+                <div class="appr-amount">$1,876.15</div>
+              </div>
+              <div class="appr-item ck" data-key="appr-4">
+                <div class="appr-av icon-style">📁</div>
+                <div class="appr-info">
+                  <div class="appr-name">Tomás Guerrero</div>
+                  <div class="appr-event">ICLR Conf – Wei Zhang</div>
+                  <div class="appr-date">February 11, 2026</div>
+                </div>
+                <div class="appr-amount">$1,540.80</div>
+              </div>
+            </div>
+
+            <!-- Requests -->
+            <div class="dash-card">
+              <div class="dc-header">
+                <div class="dc-title-wrap">
+                  <span class="dc-title ck" data-key="req-title">Requests</span>
+                </div>
+                <span class="dc-add ck" data-key="req-add">+</span>
+              </div>
+              <div class="req-empty ck" data-key="req-empty">
+                <div class="req-phone">
+                  <div class="req-phone-line"></div>
+                </div>
+                <div class="req-empty-title">No Requests</div>
+                <div class="req-empty-sub">When you have requests, you'll see them here</div>
+              </div>
+            </div>
+
+          </div><!-- /cards-area -->
+        </div><!-- /right-section -->
+      </div><!-- /two-col -->
+    </div><!-- /main-area -->
+  </div><!-- /body-layout -->
+</div><!-- /app-wrap -->
+
+<script>
+const INFO = {
+  "url-bar": {
+    title: "Browser URL / Address Bar",
+    meaning: "Shows the web address of the current page: https://us2.concursolutions.com/home. The 'us2' prefix indicates this is the US data center region for Columbia's SAP Concur instance.",
+    interpret: "The lock icon (🔒) confirms the connection is secure (HTTPS). Always verify this URL before entering your credentials to avoid phishing sites.",
+    why: "Knowing the correct URL confirms you're on the official Columbia Concur system, not a fraudulent lookalike site.",
+    relates: "This URL is specific to Columbia University's Concur configuration, which differs from other institutions' URLs."
+  },
+  "bm-lionmail": {
+    title: "Bookmark — Lionmail",
+    meaning: "Lionmail is Columbia University's Google-based email system (Gmail) for faculty, staff, and students.",
+    interpret: "Travel-related notifications, receipt confirmations, and approval alerts are sent to your Lionmail inbox.",
+    why: "Keeping Lionmail open alongside Concur helps you catch approval notifications and booking confirmations in real time.",
+    relates: "E-receipts signed up in Concur are also delivered to your Lionmail inbox for recordkeeping."
+  },
+  "bm-arc": {
+    title: "Bookmark — ARC Login",
+    meaning: "ARC (Administrative Resource Center) is Columbia's financial management portal for budget, procurement, and HR data.",
+    interpret: "ARC houses the chart of accounts, cost center codes, and budget data that you'll reference when coding expenses in Concur.",
+    why: "Correct cost center and account coding in Concur expense reports is verified against ARC data. Mismatches cause report rejections.",
+    relates: "The account codes you enter on Concur expense line items come from ARC's chart of accounts."
+  },
+  "bm-regular": {
+    title: "Bookmark — Regular Entry",
+    meaning: "Regular Entry refers to Columbia's web-based journal entry tool in ARC/FDS for direct financial postings that don't go through Concur.",
+    interpret: "Used for correcting budget entries or posting non-travel expenses directly to the general ledger.",
+    why: "Some charges that bypass Concur (e.g., internal transfers) are handled here. Knowing both systems helps you correct errors.",
+    relates: "Concur approved expense reports post to the general ledger in ARC. Errors in Concur coding sometimes require Regular Entry corrections."
+  },
+  "bm-fds": {
+    title: "Bookmark — FDS (Financial Data Store)",
+    meaning: "FDS is Columbia's financial data warehouse, providing detailed transaction and budget reports for departmental managers.",
+    interpret: "Use FDS to see how Concur expense report reimbursements have posted to your department's budget.",
+    why: "Reconciling Concur activity against FDS ensures your department's books reflect all travel and expense activity accurately.",
+    relates: "Concur approvals flow into FDS as financial transactions. Discrepancies between Concur and FDS often indicate a coding error."
+  },
+  "bm-pay": {
+    title: "Bookmark — Pay",
+    meaning: "Columbia's payroll or payment system, used to view reimbursement status and direct deposit information.",
+    interpret: "After a Concur expense report is approved, the reimbursement is processed through Pay and deposited to your bank account.",
+    why: "Checking Pay helps you confirm that approved expense reports have actually been paid out.",
+    relates: "The bank account registered in your Concur profile must match what's on file in Pay to receive reimbursement."
+  },
+  "bm-concur": {
+    title: "Bookmark — Concur",
+    meaning: "A direct bookmark to the SAP Concur home page — the same page you're viewing now.",
+    interpret: "Used to quickly return to Concur from other Columbia systems without typing the full URL.",
+    why: "Concur is the primary system for travel booking and expense management. Keeping it bookmarked saves time.",
+    relates: "All other financial bookmarks (ARC, FDS, Pay) connect to systems that Concur interacts with."
+  },
+  "bm-pac": {
+    title: "Bookmark — PAC (Payroll Accounting & Compliance)",
+    meaning: "PAC is Columbia's HR and payroll system, managing employment records, effort reporting, and compensation.",
+    interpret: "Relevant for expense reports that involve grant-funded travel — effort and project codes from PAC must align with Concur cost centers.",
+    why: "For grant-funded travel, compliance with PAC effort records ensures expenses are properly attributed to the correct project.",
+    relates: "Project codes entered in Concur expense reports may be validated against grant records in PAC."
+  },
+  "bm-finsys": {
+    title: "Bookmark — FinSys (Financial System)",
+    meaning: "FinSys is Columbia's core financial system platform, integrating ARC, FDS, and other finance tools.",
+    interpret: "Use FinSys for advanced financial reporting, budget management, and inter-departmental transfers.",
+    why: "Understanding how Concur connects to FinSys helps you trace how expense report approvals affect your departmental budget in real time.",
+    relates: "Approved Concur reports post to FinSys, updating budget balances and generating accounting entries."
+  },
+  "bm-finsyshome": {
+    title: "Bookmark — Finsys Home",
+    meaning: "The home dashboard of Columbia's FinSys financial platform, providing access to all finance modules.",
+    interpret: "This is the entry point for staff who manage budgets, process journal entries, and run financial reports.",
+    why: "Finance administrators use Finsys Home to monitor expense posting from Concur and ensure budget compliance.",
+    relates: "Similar to ARC and FDS — all three track how Concur expense data flows into Columbia's financial records."
+  },
+  "bm-cu": {
+    title: "Bookmark — CU Marketplace",
+    meaning: "Columbia University Marketplace is the online procurement system for purchasing goods and services using University funds.",
+    interpret: "Use for buying equipment, supplies, or services that require a purchase order. These are separate from travel expenses processed in Concur.",
+    why: "Knowing when to use CU Marketplace vs. Concur is important: travel and entertainment go through Concur; most other purchases go through Marketplace.",
+    relates: "Some purchases (e.g., conference registration) might be on a Concur card but require CU Marketplace documentation."
+  },
+  "hamburger": {
+    title: "Navigation Menu (☰ Hamburger)",
+    meaning: "Opens or collapses the full navigation menu, providing access to all major sections: Requests, Expense, Travel, Approvals, Profile, and Administration.",
+    interpret: "Click to toggle a wider navigation panel. Some sections have sub-menus indicated by the › arrows on sidebar icons.",
+    why: "Efficient navigation between modules saves time and reduces errors from working in the wrong section.",
+    relates: "Works in tandem with the sidebar icons on the left and the quick-action tiles in the hero banner."
+  },
+  "concur-logo": {
+    title: "SAP Concur Logo",
+    meaning: "SAP Concur is Columbia University's integrated travel and expense management platform. SAP is the parent company; Concur is the specific product.",
+    interpret: "Clicking the logo from any page within Concur returns you to the home dashboard.",
+    why: "Understanding the platform helps you navigate confidently. SAP Concur connects travel booking, expense reporting, and approvals in one system.",
+    relates: "The logo ties to the top navigation, sidebar, and all dashboard sections — it's the anchor of the entire interface."
+  },
+  "nav-bell": {
+    title: "Notifications Bell",
+    meaning: "Shows alerts for items requiring your attention: pending approvals, submitted reports awaiting approval, policy violations, and system messages.",
+    interpret: "A badge count indicates unread notifications. Click to expand the list and act on items directly from the panel.",
+    why: "Prompt response to notifications keeps approval workflows moving and prevents reimbursement delays for your team.",
+    relates: "Directly connected to the Approvals card — items in your approval queue generate bell notifications."
+  },
+  "nav-help": {
+    title: "Help Center (❓)",
+    meaning: "Opens SAP Concur's built-in help system, including context-sensitive articles, video tutorials, and links to Columbia's Finance Training site.",
+    interpret: "Click when you encounter an unfamiliar field or error. Help articles are tailored to the page you're currently viewing.",
+    why: "The help system reduces errors and speeds up learning, especially for infrequent users of the platform.",
+    relates: "Supplements the Company Notes section, which contains Columbia-specific policy links and guidance."
+  },
+  "nav-avatar": {
+    title: "User Profile Avatar (MT)",
+    meaning: "Displays your initials (Malcolm T.) confirming your identity. Clicking opens profile settings, preferences, and the option to sign out.",
+    interpret: "From your profile you can update: bank account for reimbursement, expense delegates, travel preferences, loyalty program numbers, and notification settings.",
+    why: "An accurate profile ensures reimbursements reach the correct account and your manager approval chain is properly configured.",
+    relates: "Profile data populates throughout Concur — your name on expense reports, your bank info for payment, your frequent flyer numbers on flight bookings."
+  },
+  "greeting": {
+    title: "Personalized Greeting",
+    meaning: "Displays a welcome message with your first name, confirming you are logged in as the correct user.",
+    interpret: "If the name shown is not yours, you may be logged into another user's account — log out immediately and sign in with your own credentials.",
+    why: "Submitting expense reports or approving items under the wrong identity causes financial and audit problems.",
+    relates: "Tied to the user avatar (top right) and your profile settings. The name here pulls from your Concur user record."
+  },
+  "hero-date": {
+    title: "Current Date Display",
+    meaning: "Shows today's date (April 6, 2026) as a reference point for expense reporting, travel booking, and approval deadlines.",
+    interpret: "Expense reports are typically due within 30–60 days of the expense date. Compare this date against expense dates in the Available Expenses card to check for approaching deadlines.",
+    why: "Awareness of today's date helps you identify overdue expense submissions and ensure compliance with Columbia's expense reporting timeline.",
+    relates: "Relevant to the Dates field in Flight Search and the dates on expense items in the dashboard cards below."
+  },
+  "tile-create-request": {
+    title: "Create Request (Action Tile)",
+    meaning: "A Travel & Expense Request is a pre-approval required before incurring business travel expenses at Columbia. You must submit and receive approval before booking travel.",
+    interpret: "Click to start a new request. Enter your destination, travel dates, purpose, and estimated costs. Once submitted, the request routes to your manager for approval.",
+    why: "Pre-approval ensures travel is budgeted and authorized. Traveling without an approved Request may result in denial of reimbursement during the expense report stage.",
+    relates: "An approved Request is linked to your 'Plan a Trip' booking and becomes the foundation of your eventual Expense Report."
+  },
+  "tile-plan-trip": {
+    title: "Plan a Trip (Action Tile)",
+    meaning: "Opens Concur's travel booking portal for searching and booking flights, hotels, rental cars, and rail for business travel.",
+    interpret: "Use this after your Travel Request is approved. Bookings are automatically linked to your profile, may apply Columbia's negotiated rates, and generate e-receipts.",
+    why: "Booking through Concur ensures policy compliance, corporate rates, and automatic receipt capture. Booking outside Concur requires manual receipt upload and additional justification.",
+    relates: "Connected to the Flight Search panel on the left. Completed bookings generate charges that appear in Available Expenses."
+  },
+  "tile-create-expense": {
+    title: "Create Expense Report (Action Tile)",
+    meaning: "An Expense Report is the formal document you submit after travel to request reimbursement for out-of-pocket costs or to reconcile corporate card charges.",
+    interpret: "Click to start a new report. You'll name the report, assign it to a cost center, add expense line items, attach receipts, and submit for manager approval.",
+    why: "Columbia requires expense reports to be submitted within a specified window (often 60 days). Late submissions require additional justification.",
+    relates: "Expense Reports pull from Available Expenses (unassigned card charges and imported receipts) and are linked to the originating Travel Request."
+  },
+  "notif-bar": {
+    title: "E-Receipts Signup Notification",
+    meaning: "An alert indicating you are not enrolled in e-receipts — an automatic service that imports digital receipts from airlines, hotels, and car rental companies directly into your Concur account.",
+    interpret: "Click 'Sign up here' to enroll. Once active, participating vendors (United, Marriott, Hertz, etc.) automatically send receipts to your Concur account after each transaction.",
+    why: "E-receipts eliminate the need to manually scan and upload paper receipts, reducing the risk of missing documentation and speeding up expense report completion.",
+    relates: "Directly impacts the Available Expenses card — e-receipts auto-populate there after each qualifying purchase."
+  },
+  "cu-header": {
+    title: "Columbia University Branding",
+    meaning: "Indicates this SAP Concur instance is configured specifically for Columbia University, with CU-specific policies, account codes, approval workflows, and preferred vendors.",
+    interpret: "All expenses submitted here are subject to Columbia's travel and expense policies, not generic SAP Concur defaults.",
+    why: "Columbia's Concur enforces institution-specific rules — per diem limits, allowable expense categories, required receipts — that differ from other universities.",
+    relates: "Connected to Company Notes, which contains Columbia-specific policy reminders and training resources."
+  },
+  "bt-myself": {
+    title: "Booking for Myself",
+    meaning: "Indicates travel is being searched and booked for the logged-in user (Malcolm T.). All bookings will be linked to your traveler profile and cost center.",
+    interpret: "Your personal travel preferences (seat preferences, TSA PreCheck, frequent flyer numbers) are automatically applied when booking for yourself.",
+    why: "Booking for yourself vs. a guest affects how receipts, loyalty miles, and costs are assigned in the system.",
+    relates: "Paired with 'Book for a guest,' which allows administrative assistants or faculty to book on behalf of another person."
+  },
+  "bt-guest": {
+    title: "Book for a Guest",
+    meaning: "Switches the booking context to arrange travel for another person — such as an invited speaker, visiting researcher, or another Columbia employee.",
+    interpret: "You'll enter the guest's personal and payment details. The booking is managed through your profile but costs can be assigned to the guest's or your department's cost center.",
+    why: "Departments regularly fund travel for external collaborators and guests. This feature keeps those bookings organized and linked to the correct budget line.",
+    relates: "Works alongside 'Booking for Myself.' Guest bookings generate charges in your Available Expenses for the arranging department."
+  },
+  "tr-flight": {
+    title: "Flight Search Mode (✈️)",
+    meaning: "Activates flight booking mode in the left panel. The form below will show flight-specific search fields.",
+    interpret: "The blue underline indicates this is the currently active mode. All search inputs (From, To, Dates) apply to flight searches.",
+    why: "Selecting the correct mode ensures you search the right inventory. Accidentally searching for hotels when you need flights wastes time.",
+    relates: "Switching between icons (car, hotel, train) changes the form to their respective booking flows, each with different required fields."
+  },
+  "tr-car": {
+    title: "Rental Car Search Mode (🚗)",
+    meaning: "Switches the booking panel to search for rental cars at your destination.",
+    interpret: "You'll enter pick-up location, date/time, and car preference. Columbia's negotiated corporate discounts with Enterprise, Hertz, and National are applied automatically.",
+    why: "Using Concur for car rentals ensures you receive the corporate discount and proper insurance coverage under Columbia's fleet program.",
+    relates: "Rental car charges appear in Available Expenses after the rental period and must be added to an Expense Report."
+  },
+  "tr-hotel": {
+    title: "Hotel Search Mode (🏨)",
+    meaning: "Switches the booking panel to search for hotel accommodations at your destination.",
+    interpret: "Results show hotels sorted by policy compliance, with preferred vendors and properties within Columbia's per diem limits highlighted.",
+    why: "Booking hotels through Concur helps you stay within Columbia's lodging per diem and take advantage of negotiated rates.",
+    relates: "Hotel charges generate e-receipts (if enrolled) that automatically appear in Available Expenses after checkout."
+  },
+  "tr-bus": {
+    title: "Rail/Bus Search Mode (🚌)",
+    meaning: "Switches the booking panel to search for train or bus travel — primarily Amtrak for domestic US routes.",
+    interpret: "Useful for regional travel (New York to Boston, Washington DC, Philadelphia) where rail may be more economical than flying.",
+    why: "Columbia's travel policy may require rail travel when it's cheaper than flying for short distances (typically under 3 hours by train).",
+    relates: "Like flights, rail bookings generate receipts that flow into Available Expenses after travel is completed."
+  },
+  "promo-banner": {
+    title: "United MileagePlus® Promotional Banner",
+    meaning: "An advertisement from United Airlines for their frequent flyer program. United is one of SAP Concur's preferred airline partners.",
+    interpret: "This is informational only — it does not affect your bookings. You can link your existing MileagePlus number to your Concur profile to earn miles on business travel.",
+    why: "Linking loyalty programs allows you to earn personal frequent flyer miles on Columbia-funded travel, where permitted by policy.",
+    relates: "Your MileagePlus number can be stored in your Concur traveler profile, automatically applying it to all United flight bookings."
+  },
+  "fs-label": {
+    title: "Flight Search Section",
+    meaning: "Labels the form below as the flight booking search tool — the primary interface for finding and booking flights within Concur.",
+    interpret: "All form fields below (From, To, Dates, Cabin, trip type) are part of this search workflow.",
+    why: "Having the flight search prominently on the home dashboard allows you to quickly start travel booking without navigating to a separate page.",
+    relates: "The transport icons above determine whether this panel shows flight, car, hotel, or rail search fields."
+  },
+  "tt-roundtrip": {
+    title: "Round-trip Search",
+    meaning: "Searches for flights with both an outbound and return leg between the same two cities.",
+    interpret: "The form will show both a departure date and a return date field. Results display combined itinerary pricing.",
+    why: "Round-trip tickets typically offer better pricing than two separate one-way bookings and simplify expense tracking.",
+    relates: "Switching to One-way removes the return date field; Multi-city adds additional origin/destination rows."
+  },
+  "tt-oneway": {
+    title: "One-way Search",
+    meaning: "Searches for a single flight leg — outbound only, with no return flight.",
+    interpret: "The return date field disappears. Use when your return travel is not yet booked, will be on a different itinerary, or uses a different mode of transport.",
+    why: "Some trips require one-way bookings — for example, when departing from a different city than you arrive in, or when return dates are uncertain.",
+    relates: "Pair with a separate One-way booking for the return, or a Multi-city itinerary if you have multiple stops."
+  },
+  "tt-multicity": {
+    title: "Multi-city Search",
+    meaning: "Allows you to search for flights with multiple stops or connecting cities in a single itinerary.",
+    interpret: "You'll enter multiple origin/destination pairs with separate dates for each leg (e.g., NYC → Chicago → Denver → NYC).",
+    why: "Multi-city itineraries are common for conference circuits or research trips involving several institutions.",
+    relates: "Each leg generates a separate receipt. All legs should be on the same Expense Report for clean audit trails."
+  },
+  "lbl-from": {
+    title: "From Field — Departure City",
+    meaning: "The departure city or airport for your flight. Enter a city name, airport name, or 3-letter IATA code (JFK, LGA, EWR, etc.).",
+    interpret: "Concur shows an autocomplete dropdown as you type. Always select from the dropdown rather than free-typing to ensure correct airport matching.",
+    why: "Selecting the wrong departure airport could result in a missed flight or non-reimbursable re-booking fee.",
+    relates: "Works with the To field and Dates to define your complete search. Both From and To are required fields (marked *)."
+  },
+  "lbl-to": {
+    title: "To Field — Destination City",
+    meaning: "The arrival city or airport for your trip.",
+    interpret: "Same input format as From. Enter the destination city or airport code. The destination must match your approved Travel Request.",
+    why: "Booking to a different destination than your approved Request may require a Request amendment before you can submit the Expense Report.",
+    relates: "From + To + Dates together define your complete flight search criteria."
+  },
+  "inp-from": {
+    title: "Departure Location Input Box",
+    meaning: "Free-text input where you type your departure city, airport name, or IATA code.",
+    interpret: "Begin typing (e.g., 'New York' or 'JFK') and select from the autocomplete list. Do not ignore the autocomplete — matching the system's airport record is required.",
+    why: "The system links your selection to airport-specific flight inventory and policy rules (e.g., some airports may be marked as preferred).",
+    relates: "Required field (*). Paired with the To field. Both must be filled before you can search."
+  },
+  "inp-to": {
+    title: "Destination Location Input Box",
+    meaning: "Free-text input for your arrival city or airport.",
+    interpret: "Same behavior as the From field — type and select from the autocomplete dropdown.",
+    why: "Accurate destination entry ensures your search results match your approved travel itinerary.",
+    relates: "Required field (*). Works alongside From and Dates. Changing the destination updates flight availability and pricing."
+  },
+  "lbl-dates": {
+    title: "Dates Field Label",
+    meaning: "Labels the date range selector for your travel. For Round-trip, this shows both departure and return dates.",
+    interpret: "Required field (*). Click the date field or calendar icon to open a date picker and select your travel dates.",
+    why: "Dates determine flight availability and ticket pricing. Booking earlier typically yields lower fares and more seat options.",
+    relates: "For Round-trip, two dates are required. For One-way, only one. Dates must align with your approved Travel Request."
+  },
+  "inp-dates": {
+    title: "Date Range — 04/06/2026 – 04/07/2026",
+    meaning: "The currently selected departure and return dates for the flight search: April 6–7, 2026, indicating a one-night trip.",
+    interpret: "Format is MM/DD/YYYY. Click the calendar icon to change dates. A one-night trip to a distant city may trigger policy review.",
+    why: "Travel dates must align with your approved Request. Significant deviations require a Request amendment before booking.",
+    relates: "Interacts with the trip type selection. The date range also helps Concur flag potentially non-compliant itineraries."
+  },
+  "lbl-cabin": {
+    title: "Cabin Class Selector",
+    meaning: "Lets you filter flight search results by cabin class: Any Cabin, Economy, Premium Economy, Business, or First Class.",
+    interpret: "Columbia's travel policy generally requires Economy class for domestic flights and trips under a specified number of hours. Business class typically requires pre-approval.",
+    why: "Selecting a cabin class above what policy allows may result in partial reimbursement — only the economy equivalent may be covered.",
+    relates: "Works with the From/To/Dates fields to filter search results. Policy compliance for cabin class is checked during expense report approval."
+  },
+  "sel-cabin": {
+    title: "Cabin Dropdown — 'Any Cabin'",
+    meaning: "The current selection 'Any Cabin' means search results will show all cabin classes without filtering.",
+    interpret: "For most Columbia business travel, leave on 'Any Cabin' or select 'Economy' to see compliant options first. Selecting 'Business' or 'First' may surface non-reimbursable options.",
+    why: "Filtering by cabin helps you quickly identify policy-compliant flights and avoid booking upgrades that won't be reimbursed.",
+    relates: "Selection affects the flight results shown. The cabin class ultimately booked will appear on the travel itinerary in your Expense Report."
+  },
+  "company-notes": {
+    title: "Company Notes Section",
+    meaning: "A bulletin board posted by Columbia's Finance and Travel team with important announcements, policy reminders, training links, and system updates.",
+    interpret: "Read this section every time you log in — it may contain time-sensitive information about policy changes, system outages, or new requirements.",
+    why: "Missing a Company Notes update could mean submitting reports incorrectly or being unaware of a new policy that affects reimbursability.",
+    relates: "Links in this section point to Columbia's Finance Training site, which has detailed guides, job aids, and training videos for Concur users."
+  },
+  "read-more": {
+    title: "Read More Link",
+    meaning: "Expands the Company Notes section to show the full text of the current announcement, including Columbia's travel booking policies for business vs. personal travel.",
+    interpret: "Click when Company Notes content is truncated. The full text typically includes important policy details not visible in the collapsed view.",
+    why: "The truncated text may cut off important information. Always expand to read the full policy notes before proceeding with travel planning.",
+    relates: "The expanded text typically addresses the full Columbia travel policy, including restrictions on personal travel booking through Concur."
+  },
+  "ae-title": {
+    title: "Available Expenses — Section Title",
+    meaning: "Available Expenses are individual charge records imported into Concur that have not yet been assigned to an Expense Report — they are 'waiting' to be processed.",
+    interpret: "These typically come from your Columbia corporate card transactions, e-receipts from enrolled vendors, or manually uploaded receipts.",
+    why: "Unprocessed Available Expenses delay reimbursement and may indicate a backlog that violates Columbia's submission timeline policy.",
+    relates: "You add Available Expenses to an Expense Report. Once added, they disappear from this list and appear as line items in the report."
+  },
+  "ae-count": {
+    title: "Available Expenses Count (2)",
+    meaning: "Shows how many unassigned expense records are waiting to be added to an Expense Report.",
+    interpret: "A count of 2 means two charges need to be processed. Higher counts may indicate a submission backlog — aim to keep this near zero.",
+    why: "Columbia's policy requires expenses to be reported within a specified timeframe. Monitoring this count prevents late submissions.",
+    relates: "Click 'See All' to view all unprocessed expenses with full detail. The count decreases as you move expenses into reports."
+  },
+  "ae-seeall": {
+    title: "See All — Available Expenses",
+    meaning: "Navigates to the full Available Expenses list where all unassigned charges are shown with complete details: merchant, date, amount, and card type.",
+    interpret: "Use this to review each charge, verify it against receipts, and select expenses to add to an Expense Report.",
+    why: "The dashboard shows only the most recent 2–3 expenses. Older charges may be hidden — always click 'See All' to ensure a complete view.",
+    relates: "From the full list, you can start a new Expense Report and drag or select expenses to include."
+  },
+  "ae-item1": {
+    title: "Available Expense — Grand Hyatt New York",
+    meaning: "A hotel charge of $612.00 from the Grand Hyatt New York, dated February 14, 2026, that has been imported but not yet added to an Expense Report.",
+    interpret: "Verify this charge against your receipt. The hotel name appears in all caps as received from the card network. The amount should match your folio.",
+    why: "Hotel stays must be reported with itemized receipts showing room rate, taxes, and any incidentals. Ensure the amount matches before adding to a report.",
+    relates: "This charge should be categorized as 'Hotel' in your Expense Report and paired with an itemized hotel receipt attachment."
+  },
+  "ae-item2": {
+    title: "Available Expense — Agent Fee",
+    meaning: "A $5.00 service fee (AGENT FEE 4401220987654) charged by Columbia's contracted travel agency when a booking was made through Concur on January 22, 2026.",
+    interpret: "The long reference number is the agency's internal transaction ID. This $5.00 fee is standard and expected when using Concur's booking service.",
+    why: "Agent fees are reimbursable and should be categorized as 'Travel Agency Fee' in your Expense Report. Do not leave them unprocessed.",
+    relates: "Always pair the agent fee with the corresponding flight or hotel booking in the same Expense Report for clear documentation."
+  },
+  "er-title": {
+    title: "Expense Reports — Section Title",
+    meaning: "Expense Reports are formal reimbursement documents you create in Concur after incurring business expenses. They must be submitted and approved before payment is issued.",
+    interpret: "This section shows your active reports — drafts you're working on and recently submitted reports. The status progresses: Draft → Submitted → Approved → Paid.",
+    why: "Expense Reports are the mechanism for reimbursement. Without a submitted and approved report, expenses are not paid.",
+    relates: "Reports are built from Available Expenses (card charges) and manual entries. Once approved, reports trigger payment through Columbia's Pay system."
+  },
+  "er-count": {
+    title: "Expense Reports Count (1)",
+    meaning: "You currently have 1 active Expense Report — it may be a draft in progress or recently submitted.",
+    interpret: "Click the report name to open it, review all line items, ensure receipts are attached, and submit if not already done.",
+    why: "A draft report that hasn't been submitted is not yet in the approval queue. Unsubmitted reports delay your reimbursement.",
+    relates: "Click 'See All' to view the full list of reports with their current status (Draft, Submitted, Approved, Paid)."
+  },
+  "er-add": {
+    title: "Add Expense Report (+)",
+    meaning: "Creates a new Expense Report from scratch. You'll provide a report name, business purpose, and cost center before adding expense line items.",
+    interpret: "Name your report descriptively (e.g., 'Chicago Conf – Feb 2026') rather than generically. A clear name helps your approver quickly understand the purpose.",
+    why: "Each trip or distinct expense event should have its own Expense Report. Combining multiple trips in one report complicates auditing and approval.",
+    relates: "Same function as the 'Create Expense Report' tile in the hero banner. Both launch the same report creation workflow."
+  },
+  "er-seeall": {
+    title: "See All — Expense Reports",
+    meaning: "Shows the complete list of all your Expense Reports with their current status: Draft, Submitted, Approved, Extracted (sent to Pay), or Paid.",
+    interpret: "Use this to track where each report is in the approval process. If a report has been Submitted but not Approved for several days, follow up with your approver.",
+    why: "Tracking report status ensures you know when to expect reimbursement and when to follow up on stalled approvals.",
+    relates: "Reports in 'Approved' status typically take 3–5 business days to appear in your bank account through Pay."
+  },
+  "er-item1": {
+    title: "Expense Report — Chicago Conf - Feb 2026",
+    meaning: "An Expense Report named 'Chicago Conf - Feb 2026' totaling $87.25, last updated on March 18, 2026. This report contains expenses from a February conference trip to Chicago.",
+    interpret: "The descriptive name clearly identifies the trip. $87.25 may represent incidental expenses (meals, local transport) after the main hotel and flight were pre-paid.",
+    why: "Keeping report names specific to the trip makes it easy for approvers to assess relevance and for auditors to trace expenses to events.",
+    relates: "This report's expenses should link to an approved Travel Request for the Chicago conference. Check that cost center coding matches the Request."
+  },
+  "appr-title": {
+    title: "Approvals — Section Title",
+    meaning: "Displays Expense Reports and Travel Requests submitted by others that are waiting for your review and approval action as a manager or cost center approver.",
+    interpret: "Each item here requires you to either approve it (certifying it's valid and policy-compliant) or return it for corrections with a note explaining what needs to change.",
+    why: "Your approval is a financial control step. By approving, you certify that expenses are legitimate, business-related, and within Columbia's policy limits.",
+    relates: "Approvals connect directly to Expense Reports — when a report is submitted, it routes to the appropriate approver based on the organizational chart configured in Concur."
+  },
+  "appr-count": {
+    title: "Approvals Count (5)",
+    meaning: "Five items are currently pending your approval in the queue.",
+    interpret: "Each is an Expense Report or Travel Request from someone in your approval chain. The dashboard shows the most recent — click 'See All' to see all five.",
+    why: "A backlog of 5 pending approvals delays reimbursement for your team members. Aim to clear the queue within 48–72 hours of submission.",
+    relates: "Click 'See All' to open the full approval queue and act on each item. You can approve, send back, or add comments."
+  },
+  "appr-seeall": {
+    title: "See All — Approvals",
+    meaning: "Opens the complete approvals queue showing all pending items with full details: submitter name, report name, amount, dates, and policy exceptions.",
+    interpret: "From this view you can open each report, review every line item and receipt, check for policy flags, and take action.",
+    why: "The dashboard card shows only 3–4 items. 'See All' ensures you don't miss any pending approvals.",
+    relates: "Each approval action here updates the status in the submitter's Expense Reports section — they can see when you've approved."
+  },
+  "appr-1": {
+    title: "Approval — Jordan Whitfield ($1,038.50)",
+    meaning: "Jordan Whitfield submitted an Expense Report for 'ACM SIGCOMM 2026' totaling $1,038.50, requiring your approval.",
+    interpret: "This appears to be conference travel expenses. Review for: complete receipts, appropriate expense categories, cost center accuracy, and policy compliance (per diem limits, economy class, etc.).",
+    why: "By approving, you certify that $1,038.50 in conference expenses is legitimate and policy-compliant. Your department budget will be charged upon approval.",
+    relates: "The March 5, 2026 date suggests a timely submission — a positive sign. The $1,038.50 total is in a common range for domestic conference travel."
+  },
+  "appr-2": {
+    title: "Approval — Priya Ramachandran ($2,450.00)",
+    meaning: "Priya Ramachandran submitted a report for 'Lab Equipment Purchase' totaling $2,450.00, pending your approval.",
+    interpret: "Equipment purchases on an expense report are unusual — most equipment should go through CU Marketplace. Verify why this purchase was made out-of-pocket and confirm proper documentation.",
+    why: "High-value non-travel expenses require careful scrutiny. Equipment may need asset tagging, and the purchase method (personal card vs. P-Card) affects accounting treatment.",
+    relates: "Cross-check this purchase against CU Marketplace policy. If equipment should have been purchased through Marketplace, the expense may require additional justification or a policy exception."
+  },
+  "appr-3": {
+    title: "Approval — Tomás Guerrero ($1,876.15) — CVPR",
+    meaning: "Tomás Guerrero submitted a report for 'CVPR Conf – Naomi Chen' totaling $1,876.15. The name 'Naomi Chen' suggests this may be a guest or collaborator's travel arranged by Tomás.",
+    interpret: "When an arranger submits expenses for a guest's travel, verify that: (1) a guest booking request was pre-approved, (2) the guest's travel purpose is documented, and (3) costs are assigned to the correct cost center.",
+    why: "Guest travel requires additional documentation beyond standard employee travel. Ensure the business relationship and purpose of Naomi Chen's trip is clearly documented.",
+    relates: "Cross-reference with any Travel Request submitted for this conference trip. Guest travel documentation requirements are stricter than employee travel."
+  },
+  "appr-4": {
+    title: "Approval — Tomás Guerrero ($1,540.80) — ICLR",
+    meaning: "A second Expense Report from Tomás Guerrero for 'ICLR Conf – Wei Zhang' totaling $1,540.80, dated February 11, 2026.",
+    interpret: "This is a second guest travel expense report from the same arranger. With two separate conference guest travel submissions from one person, verify that each trip had independent pre-approval.",
+    why: "Multiple guest travel submissions from the same arranger warrant additional review to ensure each trip was separately authorized and serves a legitimate business purpose.",
+    relates: "The February 11 date indicates this was submitted earlier than the CVPR report. If both are from the same budget, confirm the combined total ($1,876 + $1,541 = $3,417) is within budget."
+  },
+  "req-title": {
+    title: "Requests — Section Title",
+    meaning: "Travel & Expense Requests are pre-approvals required before incurring business travel expenses. This section shows your active, open, or recently processed requests.",
+    interpret: "A Request must be in 'Approved' status before you book travel through Concur. Once approved, the Request ID can be linked to your bookings and eventual Expense Report.",
+    why: "Columbia requires pre-approval for all business travel. Traveling without an approved Request risks full or partial non-reimbursement.",
+    relates: "Approved Requests feed into Trip bookings (Plan a Trip) and must be referenced on the associated Expense Report."
+  },
+  "req-add": {
+    title: "Create New Request (+)",
+    meaning: "Starts the Travel & Expense Request creation process — the pre-approval step required before booking business travel.",
+    interpret: "You'll enter: destination, business purpose, travel dates, estimated costs (flights, hotel, per diem, registration), and the cost center to be charged.",
+    why: "Submitting a Request 2–3 weeks before travel gives your approval chain sufficient time to review and approve before you need to book flights (which are typically cheaper when booked early).",
+    relates: "Same function as the 'Create Request' tile in the hero banner. Once approved, the Request unlocks the ability to book travel in 'Plan a Trip.'"
+  },
+  "req-empty": {
+    title: "No Requests — Empty State",
+    meaning: "You currently have no open Travel Requests. Either all previous requests have been closed/approved, or you haven't yet submitted one for upcoming travel.",
+    interpret: "If you have upcoming business travel, this is a reminder to initiate a Request now. The earlier you submit, the more time your manager has to approve before your booking window closes.",
+    why: "An empty Requests section is acceptable if you have no upcoming travel. However, if travel is planned, create a Request immediately to start the approval clock.",
+    relates: "Once submitted, requests appear here with a status indicator (Pending Approval, Approved, Returned, Closed) until the associated travel is completed."
+  },
+  "sb-home": {
+    title: "Home Dashboard (Sidebar)",
+    meaning: "Returns you to the main Concur home dashboard — the page currently displayed — from anywhere within the application.",
+    interpret: "Click any time you need to return to the overview of Available Expenses, Expense Reports, Approvals, and Requests.",
+    why: "The home dashboard provides a complete at-a-glance summary of all pending actions, making it your primary navigation anchor.",
+    relates: "All other sidebar icons take you to dedicated module views. Home is the central hub tying everything together."
+  },
+  "sb-requests": {
+    title: "Requests Module (Sidebar)",
+    meaning: "Opens the full Requests module for creating and managing Travel & Expense pre-approvals.",
+    interpret: "From here you can create new requests, track their approval status, amend approved requests, and view closed requests.",
+    why: "Centralized request management ensures all travel is properly pre-authorized before expenses are incurred.",
+    relates: "The › arrow indicates sub-menu options are available (e.g., Active Requests, Closed Requests)."
+  },
+  "sb-expense": {
+    title: "Expense Module (Sidebar)",
+    meaning: "Opens the full Expense module — your complete hub for managing Expense Reports.",
+    interpret: "From here you can create new reports, manage drafts, view submitted reports, check payment status, and manage available expenses.",
+    why: "The Expense module is where all reimbursement activity happens. Regular use keeps your expense submissions current.",
+    relates: "The › indicates sub-menus for Expense Reports, Available Expenses, and Expense Preferences."
+  },
+  "sb-travel": {
+    title: "Travel/Invoice Module (Sidebar)",
+    meaning: "Provides access to travel management features, trip itineraries, or invoice processing depending on your role.",
+    interpret: "For most users, this links to travel itinerary management. For finance staff, it may include invoice processing tools.",
+    why: "Quick access to travel itineraries helps you verify upcoming bookings and manage trip changes without re-booking.",
+    relates: "Connects to the 'Plan a Trip' booking flow and links booked itineraries to associated Expense Reports."
+  },
+  "sb-profile": {
+    title: "Profile Settings (Sidebar)",
+    meaning: "Opens your user profile where you manage personal information, travel preferences, payment settings, loyalty programs, and delegate assignments.",
+    interpret: "Key settings to maintain: bank account for reimbursement, passport details (for international travel), TSA PreCheck number, frequent flyer accounts, and expense delegates.",
+    why: "An outdated profile can delay reimbursement (wrong bank account), cause booking issues (missing travel documents), or break the approval chain (outdated manager assignment).",
+    relates: "Profile data flows throughout Concur — it populates your name on reports, your bank info for payment, your loyalties on bookings, and your approval routing."
+  },
+  "sb-admin": {
+    title: "Administration (Sidebar)",
+    meaning: "Access to administrative settings in Concur, typically available to department administrators, travel managers, and finance coordinators.",
+    interpret: "Regular users may see limited or no options here. Admins can configure cost centers, approval hierarchies, expense policies, and user accounts.",
+    why: "Proper administrative configuration ensures expenses route correctly, are coded to the right cost centers, and comply with institutional policy.",
+    relates: "Admin settings determine how approval chains and expense policies function for all users in your department."
+  },
+  "sb-analytics": {
+    title: "Analytics & Reporting (Sidebar)",
+    meaning: "Opens Concur's reporting module for spend analysis, policy compliance reporting, and travel pattern data.",
+    interpret: "Department managers use this to monitor travel budgets, identify policy exceptions, and forecast future spend based on open requests.",
+    why: "Analytics helps leadership make data-driven decisions about travel policies and budget allocations.",
+    relates: "Analytics data is drawn from all submitted and approved Expense Reports and completed travel bookings across the department."
+  }
+};
+
+let activeEl = null;
+
+document.querySelectorAll('.ck').forEach(el => {
+  el.addEventListener('click', function(e) {
+    e.stopPropagation();
+    const key = this.dataset.key;
+    if (!key || !INFO[key]) return;
+    if (activeEl) activeEl.classList.remove('active');
+    this.classList.add('active');
+    activeEl = this;
+    const d = INFO[key];
+    document.getElementById('tp-default').style.display = 'none';
+    document.getElementById('tp-content').style.display = 'block';
+    document.getElementById('tp-field-name').textContent = d.title;
+    document.getElementById('tp-meaning').textContent = d.meaning;
+    document.getElementById('tp-interpret').textContent = d.interpret;
+    document.getElementById('tp-why').textContent = d.why;
+    document.getElementById('tp-relates').textContent = d.relates;
+    document.getElementById('tp-body').scrollTop = 0;
+  });
+});
+
+// Trip type tabs
+document.querySelectorAll('.tt-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tt-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Transport icons
+document.querySelectorAll('.tr-icon').forEach(icon => {
+  icon.addEventListener('click', function() {
+    document.querySelectorAll('.tr-icon').forEach(i => i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Close notif bar
+document.getElementById('nb-close-btn').addEventListener('click', function(e) {
+  e.stopPropagation();
+  document.getElementById('notif-bar').style.display = 'none';
+});
+</script>
+</body>
+</html>
